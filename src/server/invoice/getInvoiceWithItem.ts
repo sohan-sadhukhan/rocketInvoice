@@ -2,6 +2,7 @@
 
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/database/dbClient";
+import { resourceIdSchema } from "@/lib/zodSchema";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -11,9 +12,17 @@ const getInvoiceWithItem = async (id: string) => {
     redirect("/auth/signin");
   }
 
+  const parsed = resourceIdSchema.safeParse(id);
+  if (!parsed.success) return null;
+
   const invoice = await prisma.invoice.findFirst({
     where: {
-      id,
+      id: parsed.data,
+      deletedAt: null,
+      business: {
+        userId: session.user.id,
+        deletedAt: null,
+      },
     },
     select: {
       id: true,

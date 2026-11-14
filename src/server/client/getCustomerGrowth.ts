@@ -1,8 +1,12 @@
 "use server";
 
 import prisma from "@/lib/database/dbClient";
+import { getOwnedBusinessId } from "@/lib/database/getOwnedBusinessId";
 
 const getCustomerGrowth = async (currentBusinessId: string) => {
+  const businessId = await getOwnedBusinessId(currentBusinessId);
+  if (!businessId) return { customer: 0, customerPercent: 0 };
+
   const now = new Date();
 
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -10,7 +14,7 @@ const getCustomerGrowth = async (currentBusinessId: string) => {
 
   const thisMonthCustomers = await prisma.client.count({
     where: {
-      businessId: currentBusinessId,
+      businessId,
       createdAt: {
         gte: startOfMonth,
         lt: endOfMonth,
@@ -24,7 +28,7 @@ const getCustomerGrowth = async (currentBusinessId: string) => {
 
   const lastMonthCustomers = await prisma.client.count({
     where: {
-      businessId: currentBusinessId,
+      businessId,
       createdAt: {
         gte: startOfLastMonth,
         lt: endOfLastMonth,

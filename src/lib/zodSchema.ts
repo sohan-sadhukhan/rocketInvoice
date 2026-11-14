@@ -1,6 +1,9 @@
 import { Gender } from "@generated/prisma/enums";
 import z from "zod";
 
+export const resourceIdSchema = z.string().trim().min(1).max(128);
+export type ResourceId = z.infer<typeof resourceIdSchema>;
+
 export const signInSchema = z.object({
   email: z
     .email({ error: "Enter a valid email address" })

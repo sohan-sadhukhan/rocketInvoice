@@ -1,8 +1,12 @@
 "use server";
 
 import prisma from "@/lib/database/dbClient";
+import { getOwnedBusinessId } from "@/lib/database/getOwnedBusinessId";
 
 const getMonthlyInvoices = async (currentBusinessId: string) => {
+  const businessId = await getOwnedBusinessId(currentBusinessId);
+  if (!businessId) return { totalInvoices: 0, growthPercent: 0 };
+
   const now = new Date();
 
   const startofMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -10,7 +14,7 @@ const getMonthlyInvoices = async (currentBusinessId: string) => {
 
   const thisMonthInvoice = await prisma.invoice.count({
     where: {
-      businessId: currentBusinessId,
+      businessId,
       createdAt: {
         gte: startofMonth,
         lt: endofMonth,
@@ -23,7 +27,7 @@ const getMonthlyInvoices = async (currentBusinessId: string) => {
 
   const lastMonthInvoice = await prisma.invoice.count({
     where: {
-      businessId: currentBusinessId,
+      businessId,
       createdAt: {
         gte: startoLastfMonth,
         lt: endofLastMonth,

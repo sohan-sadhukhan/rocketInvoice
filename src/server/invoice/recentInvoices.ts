@@ -1,11 +1,15 @@
 "use server";
 
 import prisma from "@/lib/database/dbClient";
+import { getOwnedBusinessId } from "@/lib/database/getOwnedBusinessId";
 
 const recentInvoices = async (currentBusinessId: string) => {
+  const businessId = await getOwnedBusinessId(currentBusinessId);
+  if (!businessId) return [];
+
   const thisMonthInvoices = await prisma.invoice.findMany({
     where: {
-      businessId: currentBusinessId,
+      businessId,
     },
     orderBy: {
       createdAt: "desc",

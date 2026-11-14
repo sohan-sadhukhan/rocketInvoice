@@ -47,6 +47,32 @@ export const createInvoice = async (
     };
   }
 
+  const requestedProductIds = parsed.data.items
+    .map((item) => item.productId?.trim())
+    .filter((productId): productId is string => Boolean(productId));
+  const ownedProducts =
+    requestedProductIds.length > 0 ?
+      await prisma.product.findMany({
+        where: {
+          id: { in: requestedProductIds },
+          businessId: business.currentBusinessId,
+          deletedAt: null,
+        },
+        select: { id: true },
+      })
+    : [];
+  const ownedProductIds = new Set(ownedProducts.map((product) => product.id));
+
+  if (
+    requestedProductIds.some((productId) => !ownedProductIds.has(productId))
+  ) {
+    return {
+      success: false,
+      error:
+        "One or more selected products are invalid. Please select them again.",
+    };
+  }
+
   let clientId = parsed.data.clientId ?? null;
 
   if (!clientId) {
@@ -76,7 +102,7 @@ export const createInvoice = async (
       .plus(quantity.mul(price).mul(taxRate).div(100));
 
     return {
-      productId: item.productId ?? null,
+      productId: item.productId?.trim() || null,
       name: item.name,
       quantity,
       price,

@@ -96,6 +96,7 @@ render={({  field,  fieldState  }) => (
 - Every mutation and private query must ensure the authenticated user owns the resource being accessed.
 - Never trust IDs received from the client.
 - Always scope database queries using the authenticated user's Business.
+- Dashboard queries accepting a business ID use `src/lib/database/getOwnedBusinessId.ts` to validate the ID and require an authenticated owner of an active business. Invoice detail reads enforce ownership through the `business.userId` relation filter.
 
 ### Good
 

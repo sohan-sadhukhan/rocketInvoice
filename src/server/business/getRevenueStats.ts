@@ -1,8 +1,12 @@
 "use server";
 
 import prisma from "@/lib/database/dbClient";
+import { getOwnedBusinessId } from "@/lib/database/getOwnedBusinessId";
 
 const getRevenueStats = async (currentBusinessId: string) => {
+  const businessId = await getOwnedBusinessId(currentBusinessId);
+  if (!businessId) return { revenue: "0.00", revenueGrowthPercentage: "0.0" };
+
   const now = new Date();
 
   const startofMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -10,7 +14,7 @@ const getRevenueStats = async (currentBusinessId: string) => {
 
   const thisMonthRevenueResult = await prisma.invoice.aggregate({
     where: {
-      businessId: currentBusinessId,
+      businessId,
       status: "paid",
       createdAt: {
         gte: startofMonth,
@@ -29,7 +33,7 @@ const getRevenueStats = async (currentBusinessId: string) => {
 
   const lastMonthRevenueResult = await prisma.invoice.aggregate({
     where: {
-      businessId: currentBusinessId,
+      businessId,
       status: "paid",
       createdAt: {
         gte: startoLastfMonth,
