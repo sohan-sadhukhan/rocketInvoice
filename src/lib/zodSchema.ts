@@ -116,6 +116,13 @@ export const createClientSchema = z.object({
 
 export type CreateClientInput = z.infer<typeof createClientSchema>;
 
+export const updateClientSchema = z.object({
+  id: resourceIdSchema,
+  ...createClientSchema.shape,
+});
+
+export type UpdateClientInput = z.infer<typeof updateClientSchema>;
+
 const invoiceItemSchema = z.object({
   productId: z.string().optional(),
   name: z

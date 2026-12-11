@@ -2,7 +2,7 @@
 
 import { ClientListItem, getClients } from "@/server/client/getClients";
 import { format } from "date-fns";
-import { PlusIcon, UsersIcon } from "lucide-react";
+import { PencilIcon, PlusIcon, UsersIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useInView } from "react-intersection-observer";
@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from "../shadcnui/card";
 import { Skeleton } from "../shadcnui/skeleton";
+import EditClientDialog from "./EditClientDialog";
 import {
   Table,
   TableBody,
@@ -59,6 +60,10 @@ const TableSkeletonRows = ({ count = 4 }: { count?: number }) => {
           <TableCell>
             <Skeleton className="h-4 w-24" />
           </TableCell>
+
+          <TableCell>
+            <Skeleton className="h-8 w-16" />
+          </TableCell>
         </TableRow>
       ))}
     </>
@@ -69,6 +74,9 @@ const AllClints = ({ clients, nextCursor, clientCounts }: AllClientsProps) => {
   const [allClients, setAllClients] = useState(clients);
   const [cursor, setCursor] = useState(nextCursor);
   const [loading, setLoading] = useState(false);
+  const [editingClient, setEditingClient] = useState<
+    ClientListItem[number] | null
+  >(null);
   const { ref } = useInView({
     threshold: 0,
     onChange: (inView) => {
@@ -146,12 +154,13 @@ const AllClints = ({ clients, nextCursor, clientCounts }: AllClientsProps) => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[20%]">Name</TableHead>
-                  <TableHead className="w-[20%]">Address</TableHead>
-                  <TableHead className="w-[20%]">Contact</TableHead>
-                  <TableHead className="w-[12%]">Gender</TableHead>
-                  <TableHead className="w-[14%]">Birthdate</TableHead>
-                  <TableHead className="w-[14%]">Created</TableHead>
+                  <TableHead className="w-[18%]">Name</TableHead>
+                  <TableHead className="w-[18%]">Address</TableHead>
+                  <TableHead className="w-[18%]">Contact</TableHead>
+                  <TableHead className="w-[10%]">Gender</TableHead>
+                  <TableHead className="w-[12%]">Birthdate</TableHead>
+                  <TableHead className="w-[12%]">Created</TableHead>
+                  <TableHead className="w-[12%]">Actions</TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -162,9 +171,7 @@ const AllClints = ({ clients, nextCursor, clientCounts }: AllClientsProps) => {
                       {c.name}
                     </TableCell>
 
-                    <TableCell className="max-w-xs truncate">
-                      {c.address}
-                    </TableCell>
+                    <TableCell className="truncate">{c.address}</TableCell>
 
                     <TableCell className="truncate">
                       {c.contactInformation}
@@ -179,6 +186,18 @@ const AllClints = ({ clients, nextCursor, clientCounts }: AllClientsProps) => {
                     </TableCell>
 
                     <TableCell>{format(c.createdAt, "dd MMM yyyy")}</TableCell>
+
+                    <TableCell>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        aria-label={`Edit ${c.name}`}
+                        onClick={() => setEditingClient(c)}>
+                        <PencilIcon />
+                        Edit
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
 
@@ -200,6 +219,20 @@ const AllClints = ({ clients, nextCursor, clientCounts }: AllClientsProps) => {
           </CardFooter>
         </Card>
       }
+
+      <EditClientDialog
+        client={editingClient}
+        onOpenChange={(open) => {
+          if (!open) setEditingClient(null);
+        }}
+        onSaved={(updatedClient) => {
+          setAllClients((current) =>
+            current.map((client) =>
+              client.id === updatedClient.id ? updatedClient : client,
+            ),
+          );
+        }}
+      />
     </>
   );
 };
