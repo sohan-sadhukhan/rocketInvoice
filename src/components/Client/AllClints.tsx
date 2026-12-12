@@ -2,7 +2,13 @@
 
 import { ClientListItem, getClients } from "@/server/client/getClients";
 import { format } from "date-fns";
-import { PencilIcon, PlusIcon, UsersIcon } from "lucide-react";
+import {
+  MoreHorizontalIcon,
+  PencilIcon,
+  PlusIcon,
+  Trash2Icon,
+  UsersIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useInView } from "react-intersection-observer";
@@ -15,8 +21,13 @@ import {
   CardHeader,
   CardTitle,
 } from "../shadcnui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../shadcnui/dropdown-menu";
 import { Skeleton } from "../shadcnui/skeleton";
-import EditClientDialog from "./EditClientDialog";
 import {
   Table,
   TableBody,
@@ -25,6 +36,8 @@ import {
   TableHeader,
   TableRow,
 } from "../shadcnui/table";
+import DeleteClientDialog from "./DeleteClientDialog";
+import EditClientDialog from "./EditClientDialog";
 
 type AllClientsProps = {
   clients: ClientListItem;
@@ -77,6 +90,10 @@ const AllClints = ({ clients, nextCursor, clientCounts }: AllClientsProps) => {
   const [editingClient, setEditingClient] = useState<
     ClientListItem[number] | null
   >(null);
+  const [deletingClient, setDeletingClient] = useState<
+    ClientListItem[number] | null
+  >(null);
+  const [currentClientCount, setCurrentClientCount] = useState(clientCounts);
   const { ref } = useInView({
     threshold: 0,
     onChange: (inView) => {
@@ -147,7 +164,7 @@ const AllClints = ({ clients, nextCursor, clientCounts }: AllClientsProps) => {
           <CardHeader>
             <CardTitle>Your clients</CardTitle>
             <CardDescription>
-              {clientCounts} client{clientCounts === 1 ? "" : "s"}
+              {currentClientCount} client{currentClientCount === 1 ? "" : "s"}
             </CardDescription>
           </CardHeader>
           <CardContent className="overflow-x-auto">
@@ -188,15 +205,35 @@ const AllClints = ({ clients, nextCursor, clientCounts }: AllClientsProps) => {
                     <TableCell>{format(c.createdAt, "dd MMM yyyy")}</TableCell>
 
                     <TableCell>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        aria-label={`Edit ${c.name}`}
-                        onClick={() => setEditingClient(c)}>
-                        <PencilIcon />
-                        Edit
-                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          render={
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              aria-label={`Actions for ${c.name}`}>
+                              <MoreHorizontalIcon />
+                              Actions
+                            </Button>
+                          }
+                        />
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onClick={() => setEditingClient(c)}
+                            className={"cursor-pointer"}>
+                            <PencilIcon />
+                            Edit client
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            variant="destructive"
+                            className={"cursor-pointer"}
+                            onClick={() => setDeletingClient(c)}>
+                            <Trash2Icon />
+                            Delete client
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -231,6 +268,18 @@ const AllClints = ({ clients, nextCursor, clientCounts }: AllClientsProps) => {
               client.id === updatedClient.id ? updatedClient : client,
             ),
           );
+        }}
+      />
+      <DeleteClientDialog
+        client={deletingClient}
+        onOpenChange={(open) => {
+          if (!open) setDeletingClient(null);
+        }}
+        onDeleted={(clientId) => {
+          setAllClients((current) =>
+            current.filter((client) => client.id !== clientId),
+          );
+          setCurrentClientCount((count) => Math.max(0, count - 1));
         }}
       />
     </>
