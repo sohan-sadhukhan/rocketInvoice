@@ -42,7 +42,6 @@ export const auth = betterAuth({
     },
   },
   plugins: [
-    nextCookies(),
     username(),
     admin({
       ac: customAc,
@@ -51,6 +50,7 @@ export const auth = betterAuth({
       roles: { ADMIN: superAdmin, USER: user },
     }),
     expo(),
+    nextCookies(),
   ],
 
   user: {
