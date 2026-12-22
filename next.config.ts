@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import "./src/lib/env/clientEnv";
 import "./src/lib/env/serverEnv";
 
@@ -7,5 +8,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   typedRoutes: true,
 };
+
+initOpenNextCloudflareForDev();
 
 export default nextConfig;
