@@ -3,7 +3,6 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { admin, username } from "better-auth/plugins";
-import { hashPasswordFunction, verifyPasswordFunction } from "./argon2";
 import { customAc, superAdmin, user } from "./authPermissions";
 import prisma from "./database/dbClient";
 import { serverEnv } from "./env/serverEnv";
@@ -36,10 +35,6 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: false,
     autoSignIn: true,
-    password: {
-      hash: hashPasswordFunction,
-      verify: verifyPasswordFunction,
-    },
   },
   plugins: [
     username(),
