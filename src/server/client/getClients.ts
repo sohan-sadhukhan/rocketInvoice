@@ -24,7 +24,7 @@ type ApiResponse<T> = {
 export const getClients = async (
   myCursor: string | null,
 ): Promise<ApiResponse<ClientListItem>> => {
-  const limit = 8;
+  const limit = 10;
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) {
     redirect("/auth/signin");
